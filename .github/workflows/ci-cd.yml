@@ -1,0 +1,59 @@
+name: CI/CD - test-service-3 Deploy to Google Cloud Run
+'on':
+  push:
+    branches:
+    - feature-dev
+    - release
+    - main
+    - hotfix
+  workflow_dispatch:
+    inputs:
+      flow_change_id:
+        description: Optional flow UUID; leave empty to get a new ID for this run.
+        required: false
+        type: string
+        default: ''
+      forgecrux_verify_only:
+        type: boolean
+        default: false
+        description: Verify private executor/source access without deploying
+        required: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  cloud-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    steps:
+    - name: Checkout application
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install source delegation dependency
+      run: python3 -m pip install --disable-pip-version-check 'PyNaCl==1.6.2'
+    - name: Encrypt temporary read-only source access
+      id: sealed-source
+      env:
+        SOURCE_READ_TOKEN: ${{ github.token }}
+      run: python3 .github/scripts/source_token_envelope.py seal --public-key .github/forgecrux-source-token-public-key.json
+    - name: Execute private ForgeCrux resource pipeline
+      id: dispatch
+      env:
+        FORGECRUX_DISPATCH_TOKEN: ${{ secrets.FORGECRUX_DISPATCH_TOKEN }}
+        SOURCE_TOKEN_ENCRYPTED: ${{ steps.sealed-source.outputs.encrypted_token }}
+        FORGECRUX_INVOCATION_ID: 449ca69b9fac03528c65aafcd3f2fafd
+        ORGANIZATION_ID: ${{ secrets.PROB_SERVICE_TOKEN_TENANT_ID }}
+        FLOW_CHANGE_ID: ${{ inputs.flow_change_id || secrets.FLOW_CHANGE_ID }}
+        DISPATCH_MODE: ${{ inputs.forgecrux_verify_only && 'verify' || 'deploy' }}
+        FORGECRUX_INPUT_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'probestack-prod' }}
+        FORGECRUX_INPUT_SERVICE_NAME: ${{ vars.CLOUD_RUN_SERVICE_NAME || 'test-service-3' }}
+        FORGECRUX_INPUT_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT || 'github-actions-forgecrux@probestack-prod.iam.gserviceaccount.com' }}
+        FORGECRUX_INPUT_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || 'projects/861433193200/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          }}
+        FORGECRUX_INPUT_ARTIFACT_REGISTRY_REPOSITORY: ${{ vars.ARTIFACT_REGISTRY_REPOSITORY || 'probestack-prod/probestack-prod-apps' }}
+        FORGECRUX_INPUT_ARTIFACT_REGISTRY_HOST: ${{ vars.ARTIFACT_REGISTRY_HOST || 'us-central1-docker.pkg.dev' }}
+        FORGECRUX_INPUT_REGION: ${{ vars.CLOUD_RUN_REGION || 'us-central1' }}
+      run: python3 .github/scripts/dispatch_resource.py
