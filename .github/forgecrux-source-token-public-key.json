@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "algorithm": "PyNaCl-SealedBox",
+  "recipient": "ForgeCrux/pipeline-template",
+  "public_key": "iZ7q3WIm+g9UITHlx5BP79E5dkqIWk1w23rEGFhXzTY="
+}
