@@ -1,0 +1,51 @@
+{
+  "449ca69b9fac03528c65aafcd3f2fafd": {
+    "template": "cloud-run.yaml",
+    "original_with": {
+      "resource_id": "${{ vars.RESOURCE_ID || '6b33d5d110cf894f1273a5ed' }}",
+      "flow_type": "MICROSERVICE_CLOUDRUN",
+      "flow_change_id": "${{ inputs.flow_change_id }}",
+      "project_id": "${{ vars.GCP_PROJECT_ID || 'probestack-prod' }}",
+      "service_name": "${{ vars.CLOUD_RUN_SERVICE_NAME || 'test-service-3' }}",
+      "service_account": "${{ vars.GCP_SERVICE_ACCOUNT || 'github-actions-forgecrux@probestack-prod.iam.gserviceaccount.com' }}",
+      "workload_identity_provider": "${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || 'projects/861433193200/locations/global/workloadIdentityPools/github-pool/providers/github-provider' }}",
+      "artifact_registry_repository": "${{ vars.ARTIFACT_REGISTRY_REPOSITORY || 'probestack-prod/probestack-prod-apps' }}",
+      "artifact_registry_host": "${{ vars.ARTIFACT_REGISTRY_HOST || 'us-central1-docker.pkg.dev' }}",
+      "region": "${{ vars.CLOUD_RUN_REGION || 'us-central1' }}",
+      "java_version": "21"
+    },
+    "workflow_path": "ci-cd.yml",
+    "job_id": "cloud-run",
+    "runtime_inputs": {
+      "project_id": {
+        "required": true,
+        "type": "string"
+      },
+      "service_name": {
+        "required": true,
+        "type": "string"
+      },
+      "service_account": {
+        "required": true,
+        "type": "string"
+      },
+      "workload_identity_provider": {
+        "required": true,
+        "type": "string"
+      },
+      "artifact_registry_repository": {
+        "required": true,
+        "type": "string"
+      },
+      "artifact_registry_host": {
+        "type": "string",
+        "default": "us-central1-docker.pkg.dev"
+      },
+      "region": {
+        "type": "string",
+        "default": "us-central1"
+      }
+    },
+    "outputs": []
+  }
+}
